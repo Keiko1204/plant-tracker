@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="植物管理">
+<title>🌿 2026年 植物購入管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #1a3a2a;
+    --green-dark: #2d5a3f;
+    --green-mid: #4a8c6a;
+    --green-light: #7bc4a0;
+    --green-pale: #d4f0e2;
+    --green-ghost: #eef8f3;
+    --cream: #faf8f2;
+    --gold: #c49b3c;
+    --gold-light: #e8d5a0;
+    --orange: #d4783a;
+    --red: #c45a5a;
+    --text: #2a3a30;
+    --text-soft: #5a6e60;
+    --shadow-sm: 0 1px 3px rgba(26,58,42,0.08);
+    --shadow-md: 0 4px 12px rgba(26,58,42,0.1);
+    --shadow-lg: 0 8px 24px rgba(26,58,42,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Zen Maru Gothic', 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(123,196,160,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(196,155,60,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px 100px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 24px 16px;
+    background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-dark) 100%);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -20%;
+    width: 60%;
+    height: 160%;
+    background: radial-gradient(ellipse, rgba(123,196,160,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .header h1 {
+    font-family: 'Zen Maru Gothic', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.02em;
+    position: relative;
+  }
+
+  .header .year-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--green-deep);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Summary Cards */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .summary-card {
+    background: #fff;
+    border-radius: var(--radius-sm);
+    padding: 14px 10px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(74,140,106,0.08);
+  }
+
+  .summary-card .label {
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .summary-card .value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .summary-card .unit {
+    font-size: 12px;
+    color: var(--text-soft);
+    font-weight: 400;
+  }
+
+  .summary-card.total .value { color: var(--green-dark); }
+  .summary-card.purchased .value { color: var(--orange); }
+  .summary-card.remaining .value { color: var(--green-mid); }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: #fff;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(74,140,106,0.08);
+  }
+
+  .progress-bar-bg {
+    height: 10px;
+    background: var(--green-ghost);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-light), var(--green-mid));
+    border-radius: 5px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .progress-bar-fill.over {
+    background: linear-gradient(90deg, var(--orange), var(--red));
+  }
+
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-soft);
+  }
+
+  /* Category list */
+  .category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .category-item {
+    background: #fff;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(74,140,106,0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .category-item:active {
+    transform: scale(0.985);
+  }
+
+  .cat-info {
+    min-width: 0;
+  }
+
+  .cat-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .cat-budget {
+    font-size: 11px;
+    color: var(--text-soft);
+  }
+
+  .cat-remaining {
+    font-size: 20px;
+    font-weight: 700;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .cat-remaining.positive { color: var(--green-mid); }
+  .cat-remaining.zero { color: var(--orange); }
+  .cat-remaining.negative { color: var(--red); }
+
+  /* Stepper control */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--green-ghost);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .stepper button {
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
+    color: var(--green-dark);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .stepper button:active {
+    background: var(--green-pale);
+  }
+
+  .stepper button:disabled {
+    color: #ccc;
+  }
+
+  .stepper .count {
+    width: 36px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    background: #fff;
+    line-height: 38px;
+  }
+
+  /* Footer actions */
+  .footer-actions {
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid rgba(196,90,90,0.3);
+    color: var(--red);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 24px;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:active {
+    background: rgba(196,90,90,0.08);
+  }
+
+  /* Hint */
+  .hint {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: var(--green-ghost);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text-soft);
+    line-height: 1.6;
+    border-left: 3px solid var(--green-light);
+  }
+
+  .hint strong {
+    color: var(--green-dark);
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--green-deep);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Animation on load */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .category-item {
+    animation: fadeSlideUp 0.4s ease both;
+  }
+
+  /* Accessibility - larger touch targets on small screens */
+  @media (max-width: 380px) {
+    .stepper button { width: 34px; height: 34px; font-size: 18px; }
+    .stepper .count { width: 30px; font-size: 14px; line-height: 34px; }
+    .cat-name { font-size: 14px; }
+    .cat-remaining { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+<div class="toast" id="toast">✓ 保存しました</div>
+
+<script>
+const STORAGE_KEY = 'plantPurchases2026';
+
+const plantData = [
+  { name: 'イワタバコ', budget: 10 },
+  { name: 'コルムネア', budget: 5 },
+  { name: 'ツツジ', budget: 5 },
+  { name: 'ネオレゲリア', budget: 5 },
+  { name: 'その他タンクブロメリア', budget: 10 },
+  { name: 'チランジア', budget: 10 },
+  { name: 'ラン', budget: 5 },
+  { name: 'シダ', budget: 10 },
+  { name: 'ジメジメ系', budget: 5 },
+  { name: 'ピンギ', budget: 10 },
+  { name: 'ネペン', budget: 3 },
+  { name: 'ドロセラ', budget: 3 },
+  { name: 'ハオルチア', budget: 5 },
+  { name: 'ケープバルブ', budget: 5 },
+  { name: 'その他', budget: 17 }
+];
+
+// Load data from localStorage
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : {};
+  } catch (e) {
+    console.error('読み込みエラー:', e);
+    return {};
+  }
+}
+
+// Save data to localStorage
+function saveData(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    showToast();
+  } catch (e) {
+    console.error('保存エラー:', e);
+    alert('データの保存に失敗しました');
+  }
+}
+
+let purchases = loadData();
+
+function showToast() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 1200);
+}
+
+function updateCount(name, delta) {
+  const current = purchases[name] || 0;
+  const plant = plantData.find(p => p.name === name);
+  const newVal = current + delta;
+  if (newVal < 0) return;
+  purchases[name] = newVal;
+  saveData(purchases);
+  render();
+}
+
+function resetAll() {
+  if (confirm('本当に全てのデータをリセットしますか？')) {
+    purchases = {};
+    localStorage.removeItem(STORAGE_KEY);
+    render();
+  }
+}
+
+function render() {
+  const totalBudget = plantData.reduce((s, p) => s + p.budget, 0);
+  const totalPurchased = plantData.reduce((s, p) => s + (purchases[p.name] || 0), 0);
+  const totalRemaining = totalBudget - totalPurchased;
+  const pct = Math.min((totalPurchased / totalBudget) * 100, 100);
+  const overBudget = totalPurchased > totalBudget;
+
+  const categoryItems = plantData.map((plant, i) => {
+    const purchased = purchases[plant.name] || 0;
+    const remaining = plant.budget - purchased;
+    const rClass = remaining > 0 ? 'positive' : remaining === 0 ? 'zero' : 'negative';
+    const delay = i * 0.03;
+
+    return `
+      <div class="category-item" style="animation-delay:${delay}s">
+        <div class="cat-info">
+          <div class="cat-name">${plant.name}</div>
+          <div class="cat-budget">割り当て ${plant.budget}株</div>
+        </div>
+        <div class="stepper">
+          <button onclick="updateCount('${plant.name}', -1)" ${purchased <= 0 ? 'disabled' : ''} aria-label="減らす">−</button>
+          <div class="count">${purchased}</div>
+          <button onclick="updateCount('${plant.name}', 1)" aria-label="増やす">+</button>
+        </div>
+        <div class="cat-remaining ${rClass}">${remaining}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('app').innerHTML = `
+    <header class="header">
+      <span class="header-icon">🌿</span>
+      <span class="year-badge">2026</span>
+      <h1>植物購入管理</h1>
+    </header>
+
+    <div class="summary">
+      <div class="summary-card total">
+        <div class="label">割り当て</div>
+        <div class="value">${totalBudget}<span class="unit">株</span></div>
+      </div>
+      <div class="summary-card purchased">
+        <div class="label">購入済み</div>
+        <div class="value">${totalPurchased}<span class="unit">株</span></div>
+      </div>
+      <div class="summary-card remaining">
+        <div class="label">残り</div>
+        <div class="value">${totalRemaining}<span class="unit">株</span></div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill ${overBudget ? 'over' : ''}" style="width:${pct}%"></div>
+      </div>
+      <div class="progress-text">
+        <span>0株</span>
+        <span>${Math.round(pct)}% 消化</span>
+        <span>${totalBudget}株</span>
+      </div>
+    </div>
+
+    <div class="category-list">
+      ${categoryItems}
+    </div>
+
+    <div class="footer-actions">
+      <button class="reset-btn" onclick="resetAll()">リセット</button>
+    </div>
+
+    <div class="hint">
+      <strong>💡 使い方：</strong>Safariでこのファイルを開き、共有ボタン → 「ホーム画面に追加」でアプリのように使えます。データはブラウザに自動保存されます。
+    </div>
+  `;
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
